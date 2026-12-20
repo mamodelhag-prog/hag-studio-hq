@@ -17,12 +17,12 @@ This checklist stops immediately before the first Cloudflare deployment. A check
 
 ## Must be completed before deployment
 
-- [ ] Confirm the latest GitHub Actions run for the latest commit is successful.
+- [x] Confirmed GitHub Actions run #9 for commit `340961b58f59e21dd52bb35a51a0751dc30751dc` completed successfully (dependency install + TypeScript + Vite production build).
 - [ ] Set `CEO_EMAIL` as a Cloudflare Worker secret/secure variable.
 - [ ] Generate and set `CEO_PASSWORD_HASH` using `node scripts/create-password-hash.mjs` in a private interactive terminal.
 - [ ] Generate and set `SESSION_SECRET` using a cryptographically secure random generator (at least 32 random bytes).
 - [ ] Confirm the deployment credential has only the permissions needed for this Worker, its D1 database, and its R2 bucket. Do not use a token belonging to another application.
-- [ ] Confirm D1 migration history handling. The database tables were provisioned earlier; migration files use `CREATE TABLE IF NOT EXISTS`. Let Wrangler apply/record migrations during the first deploy. Do not manually create a fake migration-history record.
+- [x] Confirmed D1 schema, columns, indexes, and five paused agent records match the checked-in migrations. No `d1_migrations` history table exists yet; let Wrangler apply/record the idempotent migrations during the first controlled deploy. Do not manually create a fake migration-history record.
 - [ ] Confirm the deployment target and preview hostname.
 - [ ] Review backup/restore approach for D1 and R2 before storing real client data.
 
