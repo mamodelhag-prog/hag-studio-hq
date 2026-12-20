@@ -1,0 +1,23 @@
+name = "hag-studio-hq"
+main = "worker/index.ts"
+compatibility_date = "2024-12-18"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hag-studio-hq-db"
+database_id = "ebe01ced-6633-4b3c-af0e-c6007d65e930"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "hag-studio-hq-files"
+
+[vars]
+APP_NAME = "HAG Studio HQ"
+SESSION_COOKIE = "hag_hq_session"
