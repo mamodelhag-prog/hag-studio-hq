@@ -39,3 +39,6 @@ See [DEPLOYMENT-CHECKLIST.md](./DEPLOYMENT-CHECKLIST.md) for the operational gat
 ## Current scope limits
 
 The dashboard shell and operational data flows are not a fully autonomous AI agency. AI employee runtime, external lead discovery, outbound messaging integrations, automated backup/restore, and public client portal remain out of scope until separately implemented and tested.
+
+
+Auth diagnostics and password-helper fix merged after successful CI validation on 2026-12-24.
