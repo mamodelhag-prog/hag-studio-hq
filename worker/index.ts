@@ -32,9 +32,11 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
    const ip=req.headers.get('CF-Connecting-IP')||'unknown';const identityHash=await digest(`${email}|${ip}|${env.SESSION_SECRET}`);
    const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE identity_hash=? AND attempted_at >= datetime('now','-15 minutes') AND success=0").bind(identityHash).first<{n:number}>();
    if((recent?.n||0)>=8)return json({error:'تم إيقاف محاولات الدخول مؤقتًا. حاول بعد 15 دقيقة.'},429);
-   const valid=email===String(env.CEO_EMAIL||'').trim().toLowerCase()&&await passwordOk(String(data.password||''),env.CEO_PASSWORD_HASH);
+   const emailMatches=email===String(env.CEO_EMAIL||'').trim().toLowerCase();
+   const passwordMatches=emailMatches?await passwordOk(String(data.password||''),env.CEO_PASSWORD_HASH):false;
+   const valid=emailMatches&&passwordMatches;
    await env.DB.prepare('INSERT INTO login_attempts (id,identity_hash,success) VALUES (?,?,?)').bind(uid(),identityHash,valid?1:0).run();
-   if(!valid)return json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},401);
+   if(!valid)return json({error:!emailMatches?'تشخيص مؤقت: البريد المدخل لا يطابق Secret CEO_EMAIL.':'تشخيص مؤقت: البريد مطابق، لكن فحص كلمة المرور وCEO_PASSWORD_HASH لم ينجح.'},401);
    await env.DB.prepare("DELETE FROM login_attempts WHERE attempted_at < datetime('now','-2 days')").run();
    const payload=b64(new TextEncoder().encode(JSON.stringify({email,role:'CEO',exp:Date.now()+8*60*60*1000})));const token=payload+'.'+await hmac(payload,env.SESSION_SECRET);
    return new Response(JSON.stringify({ok:true}),{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':setCookie(token,env,8*60*60),...securityHeaders}});
