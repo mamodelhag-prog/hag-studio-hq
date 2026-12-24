@@ -25,7 +25,11 @@ export default {async fetch(req:Request,env:Env):Promise<Response>{
  const url=new URL(req.url);const path=url.pathname;const method=req.method;
  try{
  if(path.startsWith('/api/')){
-  if(path==='/api/health')return json({ok:true,service:'HAG Studio HQ API',time:now()});
+  if(path==='/api/health'){
+    let hashFormatValid=false,saltBytes=0,digestBytes=0;
+    try{const parts=String(env.CEO_PASSWORD_HASH||'').trim().split(':');if(parts.length===2){saltBytes=unb64(parts[0]).length;digestBytes=unb64(parts[1]).length;hashFormatValid=saltBytes===16&&digestBytes===32;}}catch{}
+    return json({ok:true,service:'HAG Studio HQ API',time:now(),auth:{ceoEmailConfigured:!!env.CEO_EMAIL,passwordHashConfigured:!!env.CEO_PASSWORD_HASH,sessionSecretConfigured:!!env.SESSION_SECRET,hashFormatValid,saltBytes,digestBytes}});
+   }
   if(path==='/api/auth/login'&&method==='POST'){
    const data=await body(req);const email=String(data.email||'').trim().toLowerCase();
    if(!env.CEO_EMAIL||!env.CEO_PASSWORD_HASH||!env.SESSION_SECRET)return json({error:'لم يتم إعداد بيانات CEO في إعدادات Cloudflare بعد.'},503);

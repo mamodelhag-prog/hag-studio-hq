@@ -14,22 +14,22 @@ function readHidden(prompt) {
     stdin.resume();
     const onData = (chunk) => {
       for (const char of chunk.toString('utf8')) {
-        if (char === '\\u0003') {
+        if (char === '\u0003') {
           stdin.setRawMode(false);
           stdin.pause();
-          process.stdout.write('\\n');
+          process.stdout.write('\n');
           reject(new Error('Cancelled.'));
           return;
         }
-        if (char === '\\r' || char === '\\n') {
+        if (char === '\r' || char === '\n') {
           stdin.setRawMode(false);
           stdin.pause();
           stdin.removeListener('data', onData);
-          process.stdout.write('\\n');
+          process.stdout.write('\n');
           resolve(value);
           return;
         }
-        if (char === '\\u007f' || char === '\\b') {
+        if (char === '\u007f' || char === '\b') {
           value = value.slice(0, -1);
           continue;
         }
