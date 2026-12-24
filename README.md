@@ -25,19 +25,17 @@ Never commit `.dev.vars`, passwords, password hashes, API tokens, or session sec
 
 Run `node scripts/create-password-hash.mjs` in an interactive terminal. Enter the password when prompted; input is not echoed. The script outputs a PBKDF2-SHA256 hash using 210,000 iterations and a random salt. Store the output only as the Cloudflare Worker secret `CEO_PASSWORD_HASH`. Do not paste the plaintext password or hash into GitHub source files.
 
-## Pre-deployment requirements
+## Deployment and safety
 
-Before the first deployment:
-
-1. Confirm the Cloudflare Worker bindings in `wrangler.toml`.
-2. Confirm that the two D1 migrations are ready to be applied/recorded by Wrangler. The current D1 tables were provisioned earlier; the migration files use `IF NOT EXISTS`. Do not manually fabricate Wrangler migration history.
-3. Set Worker secrets securely: `CEO_EMAIL`, `CEO_PASSWORD_HASH`, and a randomly generated `SESSION_SECRET` (at least 32 random bytes).
-4. Use a least-privilege deployment credential. Do not reuse credentials belonging to another application.
-5. Deploy to a preview/staging environment first and test authentication, throttling, session expiry, CRUD operations, approval decisions, task transitions, file upload, and mobile layout.
-6. Keep all AI employees paused. Do not enable them until the AI runtime, workflow handoffs, and no-external-communication restrictions are implemented and tested.
+- Production Worker: `https://hag-studio-hq.mamod-elhag.workers.dev`
+- Worker secrets are configured in Cloudflare: `CEO_EMAIL`, `CEO_PASSWORD_HASH`, and `SESSION_SECRET`.
+- GitHub Actions validates builds and deploys `main` to Cloudflare Workers.
+- A temporary login diagnostic distinguishes a CEO email mismatch from a password/hash verification failure. It never exposes secret values and should be removed after the login issue is resolved.
+- Keep all AI employees paused. Do not enable them until the AI runtime, workflow handoffs, and no-external-communication restrictions are implemented and tested.
+- A successful CI build is not an end-to-end authentication test.
 
 See [DEPLOYMENT-CHECKLIST.md](./DEPLOYMENT-CHECKLIST.md) for the operational gate.
 
-## Current status
+## Current scope limits
 
-Source is maintained in the private GitHub repository. CI validates TypeScript and the production build. Cloudflare resources exist, but the Worker has not been deployed. No CEO secrets have been configured. Do not treat a successful CI build as a live deployment or end-to-end test.
+The dashboard shell and operational data flows are not a fully autonomous AI agency. AI employee runtime, external lead discovery, outbound messaging integrations, automated backup/restore, and public client portal remain out of scope until separately implemented and tested.
